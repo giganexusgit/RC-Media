@@ -59,7 +59,7 @@
   --secondary-foreground: oklch(0.18 0 0);
 
   --muted: oklch(0.974 0.003 174);
-  --muted-foreground: oklch(0.55 0.01 250);          /* #6B7280 */
+  --muted-foreground: oklch(34.046% 0.00378 264.59);          /* #6B7280 */
 
   --accent: oklch(0.79 0.06 152);                    /* #8CBF9F soft green */
   --accent-foreground: oklch(0.22 0.03 152);
@@ -166,7 +166,7 @@
 }
 
 .testimonial-marquee {
-  animation: testimonialMarquee 45s linear infinite;
+  animation: testimonialMarquee 80s linear infinite;
 }
 
 .testimonial-marquee:hover {

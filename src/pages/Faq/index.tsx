@@ -23,26 +23,6 @@ const faqs = [
     q: "Who actually owns the work?",
     a: "You do. Full transfer on delivery. We keep portfolio rights only, and ask before publishing anything.",
   },
-  {
-    q: "How do projects usually start?",
-    a: "With a 30-minute call and a one-page intent doc. We share whether we're the right fit within a week — and refer out if we're not.",
-  },
-  {
-    q: "What does an engagement cost?",
-    a: "Films start at $24k. Quarterly social retainers begin at $9k/mo. Every estimate is line-itemed and ties to deliverables, not hours.",
-  },
-  {
-    q: "Do you travel for shoots?",
-    a: "Frequently. Half of our recent work was shot outside our home city. We scout, permit and crew locally wherever possible.",
-  },
-  {
-    q: "Can you work alongside our in-house team?",
-    a: "Yes — that's how we do our best work. We embed for sprints and hand back assets in formats your team already uses.",
-  },
-  {
-    q: "Who actually owns the work?",
-    a: "You do. Full transfer on delivery. We keep portfolio rights only, and ask before publishing anything.",
-  },
 ];
 
 export function Faq() {

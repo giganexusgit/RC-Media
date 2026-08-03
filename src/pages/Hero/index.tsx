@@ -367,9 +367,9 @@ lg:block
               md:text-xl
               font-medium
               tracking-tight
-              text-foreground/35
+              text-foreground/65
               transition-all
-              duration-300
+              duration-100
               group-hover:text-foreground
               group-hover:tracking-wide
             "

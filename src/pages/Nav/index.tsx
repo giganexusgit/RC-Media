@@ -2,15 +2,19 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import Logo from '../../assets/logo.png'
 import { Link, useLocation } from "react-router-dom";
+import { blogData } from "../../../data/blogData";
+
+
+const blogHref = blogData.length > 0 ? `/blog/${blogData[0].slug}` : "/blog";
 
 const links = [
-  { label: "Work", href: "work", type: "route"},
-  { label: "Services", href: "#services" },
-  { label: "Story", href: "#story" },
-  { label: "Impact", href: "#impact" },
-  { label: "Contact", href: "#cta" },
+  { label: "Work", href: "/work", type: "route" },
+  { label: "Blogs", href: blogHref, type: "route" },
+  { label: "Services", href: "/#services", type: "home" },
+  { label: "Story", href: "/#story", type: "home" },
+  { label: "Impact", href: "/#impact", type: "home" },
+  { label: "Contact", href: "/#cta", type: "home" },
 ];
-
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -39,7 +43,7 @@ export function Nav() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "backdrop-blur-md bg-background/70 border-b border-border" : ""
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 border-b border-border ${scrolled ? "backdrop-blur-md bg-background/70" : ""
           }`}
       >
         <div className="container-x flex h-16 items-center justify-between md:h-20">
@@ -61,37 +65,21 @@ export function Nav() {
 
 
 <nav className="hidden items-center gap-9 md:flex">
-  {links.map((l) =>
-    l.type === "route" ? (
-      <Link
-        key={l.href}
-        to={l.href}
-        data-cursor="View"
-        className="
-          group relative text-[13px]
-          text-foreground/70
-          transition hover:text-foreground
-        "
-      >
-        {l.label}
-        <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent-deep transition-all duration-300 group-hover:w-full" />
-      </Link>
-    ) : (
-      <a
-        key={l.href}
-        href={l.href}
-        data-cursor="View"
-        className="
-          group relative text-[13px]
-          text-foreground/70
-          transition hover:text-foreground
-        "
-      >
-        {l.label}
-        <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent-deep transition-all duration-300 group-hover:w-full" />
-      </a>
-    )
-  )}
+  {links.map((l) => (
+    <Link
+      key={l.href}
+      to={l.href}
+      data-cursor="View"
+      className="
+        group relative text-[13px]
+        text-foreground/70
+        transition hover:text-foreground
+      "
+    >
+      {l.label}
+      <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent-deep transition-all duration-300 group-hover:w-full" />
+    </Link>
+  ))}
 </nav>
 
           <div className="flex items-center gap-3">
@@ -122,14 +110,26 @@ export function Nav() {
           >
             <div className="container-x flex h-full flex-col justify-center gap-2 pt-20">
               {links.map((l, i) => (
-                <motion.a
-                  key={l.href} href={l.href} onClick={() => setOpen(false)}
-                  initial={{ y: 30, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1, transition: { delay: 0.1 + i * 0.06, duration: 0.5, ease: [0.2, 0.7, 0.2, 1] } }}
-                  className="block border-b border-border py-5 font-display text-3xl tracking-tight"
-                >
-                  {l.label}
-                </motion.a>
+                <motion.div
+      key={l.href}
+      initial={{ y: 30, opacity: 0 }}
+      animate={{
+        y: 0,
+        opacity: 1,
+        transition: {
+          delay: 0.1 + i * 0.06,
+          duration: 0.5,
+        },
+      }}
+    >
+      <Link
+        to={l.href}
+        onClick={() => setOpen(false)}
+        className="block border-b border-border py-5 font-display text-3xl tracking-tight"
+      >
+        {l.label}
+      </Link>
+    </motion.div>
               ))}
               <p className="mt-10 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">hello@aevum.studio</p>
             </div>

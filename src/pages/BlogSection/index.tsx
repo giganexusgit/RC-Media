@@ -195,7 +195,7 @@ const BlogSection = () => {
         text-xs
         uppercase
         tracking-[0.2em]
-        text-muted-foreground
+        text-foreground
       "
             >
               {String(page + 1).padStart(2, "0")} /

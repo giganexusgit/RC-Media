@@ -1,7 +1,65 @@
 import Logo from "../../assets/logo.png";
+import {
+  FaInstagram,
+  FaLinkedin,
+  FaYoutube,
+  FaBehance, // Placeholder for Behance
+} from "react-icons/fa6";
 
 export function Footer() {
-  return (
+const footerSections = [
+  {
+    title: "Studio",
+    links: ["Work", "Services", "About", "Journal"],
+  },
+  {
+    title: "Services",
+    links: ["Brand Strategy", "Digital Marketing", "Creative Production"],
+  },
+  {
+  title: "Contact",
+  links: [
+    {
+      label: "rcmedia@gmail.com",
+      href: "mailto:rcmedia@gmail.com",
+    },
+    {
+      label: "+91 98765 43210",
+      href: "tel:+919876543210",
+    },
+    {
+      label:
+        "Room No - 20, Prince Park PMGP Colony, B-Wing Near Maharashtra Nature Park Sion Dharavi Mumbai, Maharashtra 400017",
+      href: "https://maps.google.com/?q=Room No - 20, Prince Park PMGP Colony, B-Wing Near Maharashtra Nature Park Sion Dharavi Mumbai, Maharashtra 400017",
+    },
+  ],
+},
+  {
+    title: "Social",
+    links: [
+      {
+        label: "Instagram",
+        icon: FaInstagram,
+        href: "https://instagram.com",
+      },
+      {
+        label: "LinkedIn",
+        icon: FaLinkedin,
+        href: "https://linkedin.com",
+      },
+      {
+        label: "YouTube",
+        icon: FaYoutube,
+        href: "https://youtube.com",
+      },
+      {
+        label: "Behance",
+        icon: FaBehance, // Lucide doesn't have a Behance icon
+        href: "https://behance.net",
+      },
+    ],
+  },
+];  return (
     <footer className="relative overflow-hidden bg-[#050505] text-white">
       {/* Background Glow */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(123,160,133,0.08),transparent_45%)]" />
@@ -66,52 +124,44 @@ export function Footer() {
           {/* Right */}
           <div className="lg:col-span-7">
             <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
-              {[
-                {
-                  title: "Studio",
-                  links: ["Work", "Services", "About", "Journal"],
-                },
-                {
-                  title: "Services",
-                  links: ["Social Media", "Photography", "Film Production", "Brand Strategy"],
-                },
-                {
-                  title: "Contact",
-                  links: ["hello@rcmedia.com", "+91 98765 43210", "Room No - 20, Prince Park PMGP Colony, B-Wing Near Maharashtra Nature Park Sion Dharavi Mumbai, Maharashtra 400017"],
-                },
-                {
-                  title: "Social",
-                  links: ["Instagram", "LinkedIn", "YouTube", "Behance"],
-                },
-              ].map((section) => (
-                <div key={section.title}>
-                  <p className="text-[11px] uppercase tracking-[0.25em] text-white/35">
-                    {section.title}
-                  </p>
+  {footerSections.map((section) => (
+    <div key={section.title}>
+      <p className="text-[11px] uppercase tracking-[0.25em] text-white/35">
+        {section.title}
+      </p>
 
-                  <ul className="mt-5 space-y-3">
-                    {section.links.map((link) => (
-                      <li key={link}>
-                        <a
-                          href="#"
-                          className="
-                            text-[14px]
-                            text-white/70
-                            transition-all
-                            duration-300
-                            hover:text-accent
-                            hover:translate-x-1
-                            inline-block
-                          "
-                        >
-                          {link}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+      <ul className="mt-5 space-y-3">
+        {section.links.map((link, index) => (
+  <li key={index}>
+    {typeof link === "string" ? (
+      // Studio & Services links
+      <a
+        href="#services"
+        className="inline-block text-[14px] text-white/70 transition-all duration-300 hover:text-accent hover:translate-x-1"
+      >
+        {link}
+      </a>
+    ) : (
+      // Contact & Social links
+      <a
+        href={link.href}  
+        target={link.href.startsWith("http") ? "_blank" : undefined}
+        rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+        className="inline-flex items-center gap-2 text-[14px] text-white/70 transition-all duration-300 hover:text-accent hover:translate-x-1"
+      >
+        {"icon" in link && link.icon && (
+          <link.icon size={16} />
+        )}
+
+        <span>{link.label}</span>
+      </a>
+    )}
+  </li>
+))}
+      </ul>
+    </div>
+  ))}
+</div>
 
             {/* Premium CTA */}
             <div
@@ -210,21 +260,21 @@ export function Footer() {
 
           <div className="flex gap-8">
             <a
-              href="#"
+              href="/legal/privacy-policy"
               className="text-[11px] uppercase tracking-[0.25em] text-white/35 hover:text-white"
             >
               Privacy
             </a>
 
             <a
-              href="#"
+              href="/legal/terms-of-service"
               className="text-[11px] uppercase tracking-[0.25em] text-white/35 hover:text-white"
             >
               Terms
             </a>
 
             <a
-              href="#"
+              href="/legal/cookie-policy"
               className="text-[11px] uppercase tracking-[0.25em] text-white/35 hover:text-white"
             >
               Cookies

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, Navigate } from "react-router-dom";
 import workData from "../../../data/workData";
 import { useEffect, useState } from "react";
 
@@ -8,29 +8,27 @@ export default function WorkDetails() {
 
   const project = workData.find((item) => item.slug === slug);
 
+    if (!project) {
+      return <Navigate to="/404" replace />;
+  }
+
   const currentIndex = workData.findIndex(
     (item) => item.slug === project.slug
   );
   const nextProject = workData[(currentIndex + 1) % workData.length];
+
 const [activeStep, setActiveStep] = useState(0);
 
-useEffect(() => {
-  const interval = setInterval(() => {
-    setActiveStep((prev) => (prev + 1) % project.process.length);
-  },100); // Change every 1.8s
+  useEffect(() => {
+    if (!project?.process?.length) return;
+    
+    const interval = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % project.process.length);
+    }, 1500); // Change every 1.5s
 
-  return () => clearInterval(interval);
-}, [project.process.length]);
+    return () => clearInterval(interval);
+  }, [project.process?.length]);
 
-  if (!project) {
-    return (
-      <section className="container-x py-40 text-center">
-        <h2 className="text-4xl font-display">
-          Project not found.
-        </h2>
-      </section>
-    );
-  }
   return (
     <section className="relative overflow-hidden pb-24 pt-32">
       {/* HERO */}
@@ -268,63 +266,78 @@ useEffect(() => {
 
 
       {/* PROCESS — HORIZONTAL TIMELINE */}
-      
-      <div className="container-x mt-28">
-        <h2 className="font-display text-4xl">Our Process</h2>
+      <div className="container-x my-28 px-4">
+      <h2 className="font-display text-4xl mb-12">Our Process</h2>
 
-        <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-0">
-          {project.process.map((step, i, arr) => (
-            <div key={step} className="flex flex-1 items-center">
-                  <motion.div
-      animate={{
-        scale: activeStep === i ? 1.08 : 1,
-      }}
-      transition={{
-        duration: 0.01,
-        ease: "easeOut",
-      }}
-      className={`
-        w-full
-        min-h-[150px]
-        rounded-[28px]
-        border
-        bg-background
-        p-6
-        text-center
-        transition-all
-        duration-450
-        ${i <= activeStep
-  ? "border-accent shadow-lg shadow-accent/15"
-  : "border-border"
-        }
-      `}
-    >
-      <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-        {String(i + 1).padStart(2, "0")}
-      </p>
+      {/* 7 CARDS IN A SINGLE ROW */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7 lg:gap-2 relative items-center">
+        {project.process.slice(0, 7).map((step, i) => {
+          const isActive = activeStep === i;
 
-      <p className="mt-3 font-medium">{step}</p>
-    </motion.div>
+          return (
+            <div key={step || i} className={`relative flex items-center justify-center ${isActive ? "z-30" : "z-10"}`}>
+              <motion.div
+                layout
+                initial={false}
+                animate={{
+                  scale: isActive ? 1.15 : 1,
+                  y: isActive ? -12 : 0,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 280,
+                  damping: 22,
+                }}
+                className={`
+                  relative w-full aspect-[4/5] rounded-xl p-3.5 flex flex-col justify-between
+                  transition-colors duration-300 ease-out cursor-pointer select-none
+                  ${
+                    isActive
+                      ? "bg-white text-white shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] border border-deep-accent"
+                      : "bg-slate-50/90 border border-slate-200/80 text-zinc-800 hover:bg-slate-100"
+                  }
+                `}
+                onClick={() => setActiveStep(i)}
+              >
+                {/* Top Row: Indicator dot & step counter */}
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
+                      isActive ? "bg-accent-deep" : "bg-transparent"
+                    }`}
+                  />
+                  <span className="text-[10px] font-mono tracking-widest opacity-60">
+                    / {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
 
-              {i < arr.length - 1 && (
-                <span
-                  className="
-              mx-2
-              hidden
-              shrink-0
-              text-xl
-              text-muted-foreground
-              lg:block
-            "
-                >
-                  →
-                </span>
-              )}
+                {/* Card Title (Smaller typography suited for 7 columns) */}
+                <div className="my-auto">
+                  <h3 className="text-xs sm:text-sm font-semibold leading-tight tracking-tight line-clamp-3">
+                    {step}
+                  </h3>
+                </div>
+
+                {/* Bottom Accent Line */}
+                <div className="flex items-center justify-between pt-2">
+                  <div
+                    className={`h-[2px] transition-all duration-300 ${
+                      isActive ? "w-15 bg-accent-deep" : "w-8 bg-accent-deep/40"
+                    }`}
+                  />
+                  {isActive && (
+                    <span className="text-accent-deep text-xl font-semibold">
+                      →
+                    </span>
+                  )}
+                </div>
+              </motion.div>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
-      {nextProject && (
+    </div>
+    {nextProject && (
         <div className="container-x mt-32">
           <Link
             to={`/work/${nextProject.slug}`}

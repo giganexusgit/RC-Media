@@ -20,7 +20,7 @@ const services: Service[] = [
     n: "01",
     t: "Branding & Strategy",
     defaultD:
-      "Always-on content systems, paid creative and community — built around your editorial voice, not a template.",
+      "Always-on content systems, paid creative and community built around your editorial voice, not a template.",
     subServices: [
       {
         label: "Strategy & Planning",
@@ -61,8 +61,8 @@ const services: Service[] = [
           "High-impact, polished video content for campaigns, product launches, and broad-scale distribution.",
       },
       {
-        label: "Social Media Management / SEO",
-        title: "Social Media Management / SEO",
+        label: "SEO",
+        title: "SEO",
         description:
           "Authentic, character-driven stories that reveal the human elements, craft, and truth behind your brand.",
       },
@@ -72,7 +72,7 @@ const services: Service[] = [
     n: "03",
     t: "Creative Production",
     defaultD:
-      "Editorial campaigns, lookbooks and short-form reels that earn attention without shouting for it.",
+      "Editorial campaigns, lookbooks and short-form reels crafted with clarity and made to hold attention.",
     subServices: [
       {
         label: "Photoshoots",
@@ -144,7 +144,7 @@ export function Services() {
 
         {/* Cards */}
         <div className="mt-14 lg:mt-12">
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-2 lg:grid-cols-3">
             {services.map((s, i) => (
               <ServiceCard key={s.n} service={s} index={i} />
             ))}
@@ -220,7 +220,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
           text-sm
           font-medium
           tracking-[0.24em]
-          text-muted-foreground/60
+          text-muted-foreground
         "
           >
             {service.n}
