@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Reveal } from "../reveal";
 import packagingDesignImg from "@/assets/packaging-design.jpg";
@@ -103,6 +103,17 @@ const services: Service[] = [
 ];
 
 export function Services() {
+  const [lightboxMedia, setLightboxMedia] = useState<ServiceMedia | null>(null);
+
+  useEffect(() => {
+    if (!lightboxMedia) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxMedia(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxMedia]);
+
   return (
     <section
       id="services"
@@ -152,16 +163,70 @@ export function Services() {
         <div className="mt-14 lg:mt-12">
           <div className="grid gap-6 lg:grid-cols-3">
             {services.map((s, i) => (
-              <ServiceCard key={s.n} service={s} index={i} />
+              <ServiceCard key={s.n} service={s} index={i} onOpenMedia={setLightboxMedia} />
             ))}
           </div>
         </div>
       </div>
+
+      {/* Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxMedia && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxMedia(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[90vh] max-w-[92vw] flex-col items-center"
+            >
+              <button
+                type="button"
+                aria-label="Close preview"
+                onClick={() => setLightboxMedia(null)}
+                className="absolute -right-3 -top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg font-medium text-foreground shadow-lg transition hover:scale-105"
+              >
+                ×
+              </button>
+              {lightboxMedia.type === "video" ? (
+                <video
+                  src={lightboxMedia.src}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[85vh] max-w-[90vw] rounded-2xl bg-black shadow-2xl"
+                />
+              ) : (
+                <img
+                  src={lightboxMedia.src}
+                  alt={lightboxMedia.alt}
+                  className="max-h-[85vh] max-w-[90vw] rounded-2xl bg-white object-contain shadow-2xl"
+                />
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
 
-function ServiceCard({ service, index }: { service: Service; index: number }) {
+function ServiceCard({
+  service,
+  index,
+  onOpenMedia,
+}: {
+  service: Service;
+  index: number;
+  onOpenMedia: (media: ServiceMedia) => void;
+}) {
   const [activeTagIndex, setActiveTagIndex] = useState<number | null>(
     service.defaultTagIndex ?? null,
   );
@@ -248,10 +313,24 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
         </div>
         {/* Visual */}
         <div
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            const media = getServiceMedia(index, activeTagIndex);
+            if (media) onOpenMedia(media);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              const media = getServiceMedia(index, activeTagIndex);
+              if (media) onOpenMedia(media);
+            }
+          }}
           className="
         relative
         my-5
         h-[190px]
+        cursor-pointer
         overflow-hidden
         rounded-[22px]
         border
@@ -411,89 +490,73 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
   );
 }
 
-function ServiceArt({ serviceIdx, tagIdx }: { serviceIdx: number; tagIdx: number | null }) {
-  // Service 0 (Strategy & Planning / Branding / Packaging Design)
+interface ServiceMedia {
+  type: "image" | "video";
+  src: string;
+  alt: string;
+  feather?: boolean;
+}
+
+function getServiceMedia(serviceIdx: number, tagIdx: number | null): ServiceMedia | null {
   if (serviceIdx === 0) {
     if (tagIdx === 2) {
-      return (
-        <img
-          src={packagingDesignImg}
-          alt="Packaging Design"
-          className="h-full w-full object-cover"
-        />
-      );
+      return { type: "image", src: packagingDesignImg, alt: "Packaging Design", feather: true };
     }
     if (tagIdx === 1) {
-      return (
-        <img
-          src={brandingImg}
-          alt="Branding"
-          className="h-full w-full object-cover"
-        />
-      );
+      return { type: "image", src: brandingImg, alt: "Branding", feather: true };
     }
-    return (
-      <img
-        src={strategyPlanningImg}
-        alt="Strategy & Planning"
-        className="h-full w-full bg-white object-contain p-2"
-      />
-    );
+    return { type: "image", src: strategyPlanningImg, alt: "Strategy & Planning" };
   }
-
-  // Service 1 (Performance Marketing / SEO)
   if (serviceIdx === 1) {
-    if (tagIdx === 1) {
-      return (
-        <img
-          src={seoImg}
-          alt="SEO"
-          className="h-full w-full bg-white object-contain p-1.5"
-        />
-      );
-    }
-    return (
-      <img
-        src={performanceMarketingImg}
-        alt="Performance Marketing"
-        className="h-full w-full bg-white object-contain p-1.5"
-      />
-    );
+    if (tagIdx === 1) return { type: "image", src: seoImg, alt: "SEO" };
+    return { type: "image", src: performanceMarketingImg, alt: "Performance Marketing" };
   }
-
-  // Service 2 (Ad Film Production / Videoshoot / Photoshoots)
   if (serviceIdx === 2) {
     if (tagIdx === 0) {
-      return (
-        <img
-          src={photoshootsImg}
-          alt="Photoshoots"
-          className="h-full w-full object-cover"
-        />
-      );
+      return { type: "image", src: photoshootsImg, alt: "Photoshoots", feather: true };
     }
-    if (tagIdx === 1) {
-      return (
-        <video
-          src={videoshootVideo}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="h-full w-full object-cover"
-        />
-      );
-    }
+    if (tagIdx === 1) return { type: "video", src: videoshootVideo, alt: "Videoshoot" };
+    return { type: "video", src: adFilmVideo, alt: "Ad Film Production" };
+  }
+  return null;
+}
+
+function ServiceArt({ serviceIdx, tagIdx }: { serviceIdx: number; tagIdx: number | null }) {
+  const media = getServiceMedia(serviceIdx, tagIdx);
+  if (!media) return null;
+
+  if (media.type === "video") {
     return (
       <video
-        src={adFilmVideo}
+        src={media.src}
         autoPlay
         loop
         muted
         playsInline
-        className="h-full w-full object-cover"
+        className="h-full w-full bg-black object-contain"
       />
     );
   }
-  return null;
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-white">
+      {media.feather && (
+        <img
+          src={media.src}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl opacity-95"
+        />
+      )}
+      <img
+        src={media.src}
+        alt={media.alt}
+        className={`relative z-10 h-full w-full object-contain ${
+          media.feather
+            ? "[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+            : ""
+        }`}
+      />
+    </div>
+  );
 }
